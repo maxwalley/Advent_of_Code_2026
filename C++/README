@@ -1,0 +1,3 @@
+Make sure to use a compiler capable of C++26 e.g. 
+
+cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=g++-16 ..
