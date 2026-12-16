@@ -1,3 +1,7 @@
+use crate::input::{INPUT};
+
+mod input;
+
 fn set_char(s: &mut String, n: usize, new: char) {
     if let Some((i, old)) = s.char_indices().nth(n) {
         s.replace_range(i..i + old.len_utf8(), &new.to_string());
@@ -13,14 +17,12 @@ fn get_pattern(input_string: &str) -> Option<String> {
 
             let mut filled_substring = substring.to_string();
 
-            //println!("start index: {}", start_comp_index);
-
             let mut failed = false;
             
             //Iterate through big string testing each val with the equivalent from substring
             for (index, c) in input_string.chars().enumerate() {
                 let comp_string_index = (index as i32 - start_comp_index) % filled_substring.len() as i32;
-                let mut comp_string_char = filled_substring.chars().nth(comp_string_index as usize).unwrap();
+                let comp_string_char = filled_substring.chars().nth(comp_string_index as usize).unwrap();
 
                 if c == '?' {
                     continue;
@@ -38,17 +40,20 @@ fn get_pattern(input_string: &str) -> Option<String> {
             if !failed {
                 return Some(filled_substring.to_string());
             }
-
         }
-    } 
-
+    }
     return None;
 }
 
 fn main() {
-    let test_case_1 = "o??v???y";
-    let test_case_2 = "?rv";
-    let test_case_3 = "by??by";
+    let mut total_length = 0;
 
-    println!("{}", get_pattern(test_case_3).unwrap());
+    for input_val in INPUT {
+        total_length += match get_pattern(input_val) {
+            Some(val) => val.len(),
+            None => 0
+        }
+    }
+
+    println!("{}", total_length);
 }
