@@ -55,5 +55,13 @@ fn main() {
         }
     }
 
-    println!("{}", total_length);
+    println!("First part solution: {}", total_length);
+
+    let mut combined_input: String = "".to_string();
+
+    for input_val in INPUT {
+        combined_input.push_str(input_val);
+    }
+
+    println!("Second part solution: {}", get_pattern(&combined_input).unwrap().len());
 }
