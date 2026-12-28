@@ -9,3 +9,8 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 endif()
 
 add_executable(puzzle_3 main.cpp)
+
+target_compile_options(puzzle_3 PRIVATE 
+    -freflection
+    -fconstexpr-ops-limit=10000000000
+)
