@@ -82,16 +82,16 @@ constexpr size_t getNumStraightSquares()
         auto compHorizontalPositions = treePositions | std::views::drop(positionIndex + 1) | std::views::filter(std::bind_front(samePositionOnAxis, true)) | std::views::transform(std::bind_front(filterAxis, false));
         auto compVerticalPositions = treePositions | std::views::drop(positionIndex + 1) | std::views::filter(std::bind_front(samePositionOnAxis, false)) | std::views::transform(std::bind_front(filterAxis, true));
 
-        numSquares += std::ranges::count_if(compHorizontalPositions, [&position, &compVerticalPositions](const uint32_t adjascentHorizontalPosition)
+        numSquares += std::ranges::count_if(compHorizontalPositions, [&position, &compVerticalPositions, &positionIndex](const uint32_t adjascentHorizontalPosition)
         {
             const uint32_t horizontalDistance = adjascentHorizontalPosition - position.second;
             const uint32_t adjascentVerticalPosition = position.first + horizontalDistance;
 
-            if(std::ranges::find(compVerticalPositions, adjascentVerticalPosition) != compVerticalPositions.end())
+            if(std::ranges::binary_search(compVerticalPositions, adjascentVerticalPosition))
             {
                 const std::pair<uint32_t, uint32_t> bottomRightConrnerPosition = std::make_pair(adjascentVerticalPosition, adjascentHorizontalPosition);
 
-                return std::ranges::find(treePositions, bottomRightConrnerPosition) != treePositions.end();
+                return std::ranges::binary_search(treePositions.subspan(positionIndex), bottomRightConrnerPosition);
             }
 
             return false;
@@ -103,8 +103,43 @@ constexpr size_t getNumStraightSquares()
 
 constexpr size_t numStraightSquares = getNumStraightSquares();
 
+constexpr size_t getNumRotatedSquares()
+{
+    size_t numSquares = 0;
+
+    for(size_t positionIndex = 0; positionIndex < treePositions.size(); ++positionIndex)
+    {
+        const std::pair<uint32_t, uint32_t> position = treePositions[positionIndex];
+
+        for(size_t compPositionIndex = positionIndex + 1; compPositionIndex < treePositions.size(); ++compPositionIndex)
+        {
+            const std::pair<uint32_t, uint32_t> compPosition = treePositions[compPositionIndex];
+
+            if(position.first >= compPosition.first || position.second > compPosition.second)
+            {
+                continue;
+            }
+
+            const uint32_t verticalDifference = compPosition.first - position.first;
+            const uint32_t horizontalDifference = compPosition.second - position.second;
+
+            const std::pair<uint32_t, uint32_t> bottomLeftCorner = std::make_pair(position.first + horizontalDifference, position.second - verticalDifference);
+            const std::pair<uint32_t, uint32_t> bottomRightCorner = std::make_pair(bottomLeftCorner.first + verticalDifference, bottomLeftCorner.second + horizontalDifference);
+
+            if(std::ranges::binary_search(treePositions, bottomLeftCorner) && std::ranges::binary_search(treePositions, bottomRightCorner))
+            {
+                ++numSquares;
+            }
+        }
+    }
+
+    return numSquares;
+}
+
+constexpr size_t numRotatedSquares = getNumRotatedSquares();
+
 int main(int argc, char* argv[])
 {
-
     std::cout << "Part one solution: " << numStraightSquares << std::endl;
+    std::cout << "Part two solution: " << numRotatedSquares << std::endl;
 }
